@@ -1,8 +1,6 @@
 const jwt = require('jsonwebtoken');
-const fs = require('fs').promises;
-const path = require('path');
+const { users } = require('../controllers/authController');
 
-// Protect routes - verify JWT token
 const protect = async (req, res, next) => {
   try {
     let token;
@@ -15,47 +13,56 @@ const protect = async (req, res, next) => {
     if (!token) {
       return res.status(401).json({
         success: false,
-        error: 'Not authorized to access this route'
+        message: 'Not authorized to access this route'
       });
     }
 
     // Verify token
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-
-    // Get user from database
-    const usersPath = path.join(__dirname, '../data/users.json');
-    const usersData = await fs.readFile(usersPath, 'utf8');
-    const { users } = JSON.parse(usersData);
-
+    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'defaultsecret');
+    
+    // Find user
     const user = users.find(u => u.id === decoded.id);
-
+    
     if (!user) {
       return res.status(401).json({
         success: false,
-        error: 'User not found'
+        message: 'User not found'
       });
     }
 
     // Attach user to request
-    req.user = user;
+    req.user = {
+      id: user.id,
+      email: user.email,
+      role: user.role
+    };
+
     next();
   } catch (error) {
-    return res.status(401).json({
+    res.status(401).json({
       success: false,
-      error: 'Not authorized to access this route'
+      message: 'Not authorized to access this route'
     });
   }
 };
 
-// Authorize specific roles
+// Authorize middleware - check user role
 const authorize = (...roles) => {
   return (req, res, next) => {
+    if (!req.user) {
+      return res.status(401).json({
+        success: false,
+        message: 'Not authorized to access this route'
+      });
+    }
+
     if (!roles.includes(req.user.role)) {
       return res.status(403).json({
         success: false,
-        error: `User role ${req.user.role} is not authorized to access this route`
+        message: `User role '${req.user.role}' is not authorized to access this route`
       });
     }
+
     next();
   };
 };

@@ -1,51 +1,50 @@
 const jwt = require('jsonwebtoken');
 const bcrypt = require('bcryptjs');
 
-// Mock user database (in-memory for now)
+// In-memory user list
 let users = [];
 
 // Generate JWT token
 const generateToken = (userId, role) => {
   return jwt.sign(
-    { id: userId, role }, 
-    process.env.JWT_SECRET, 
+    { id: userId, role },
+    process.env.JWT_SECRET || 'defaultsecret',
     { expiresIn: process.env.JWT_EXPIRE || '7d' }
   );
 };
 
-// @desc    Register new user
-// @route   POST /api/auth/register
-// @access  Public
+// Register
 const register = async (req, res) => {
   try {
-    const { email, password, name, role, phone } = req.body;
+    const { email, password, name, role } = req.body;
 
-    // Check if user already exists
-    const userExists = users.find(user => user.email === email);
-    if (userExists) {
+    if (!email || !password || !name) {
       return res.status(400).json({
         success: false,
-        message: 'User already exists with this email'
+        message: 'Please provide name, email and password',
       });
     }
 
-    // Hash password
+    const userExists = users.find((u) => u.email === email);
+    if (userExists) {
+      return res.status(400).json({
+        success: false,
+        message: 'User already exists with this email',
+      });
+    }
+
     const hashedPassword = await bcrypt.hash(password, 10);
 
-    // Create user
     const newUser = {
       id: Date.now().toString(),
+      name,
       email,
       password: hashedPassword,
-      name,
       role: role || 'customer',
-      phone: phone || '',
-      createdAt: new Date()
     };
 
     users.push(newUser);
 
-    // Generate token
     const token = generateToken(newUser.id, newUser.role);
 
     res.status(201).json({
@@ -56,48 +55,40 @@ const register = async (req, res) => {
           id: newUser.id,
           email: newUser.email,
           name: newUser.name,
-          role: newUser.role
+          role: newUser.role,
         },
-        token
-      }
+        token,
+      },
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 
-// @desc    Login user
-// @route   POST /api/auth/login
-// @access  Public
+// Login
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    // Find user
-    const user = users.find(u => u.email === email);
+    const user = users.find((u) => u.email === email);
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password'
+        message: 'Invalid email or password',
       });
     }
 
-    // Check password
-    const isPasswordValid = await bcrypt.compare(password, user.password);
-    if (!isPasswordValid) {
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
       return res.status(401).json({
         success: false,
-        message: 'Invalid email or password'
+        message: 'Invalid email or password',
       });
     }
 
-    // Generate token
     const token = generateToken(user.id, user.role);
 
-    res.status(200).json({
+    res.json({
       success: true,
       message: 'Login successful',
       data: {
@@ -105,20 +96,68 @@ const login = async (req, res) => {
           id: user.id,
           email: user.email,
           name: user.name,
-          role: user.role
+          role: user.role,
         },
-        token
-      }
+        token,
+      },
     });
   } catch (error) {
-    res.status(500).json({
-      success: false,
-      message: error.message
-    });
+    res.status(500).json({ success: false, message: error.message });
   }
 };
 
-module.exports = {
-  register,
-  login
+// Logout
+const logout = async (req, res) => {
+  res.json({
+    success: true,
+    message: 'Logout successful'
+  });
+};
+
+// Get current user
+const getCurrentUser = async (req, res) => {
+  try {
+    const user = users.find(u => u.id === req.user.id);
+    
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found'
+      });
+    }
+
+    res.json({
+      success: true,
+      data: {
+        user: {
+          id: user.id,
+          email: user.email,
+          name: user.name,
+          role: user.role
+        }
+      }
+    });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// Get all users (for testing)
+const getAllUsers = (req, res) => {
+  const usersWithoutPassword = users.map(u => ({
+    id: u.id,
+    email: u.email,
+    name: u.name,
+    role: u.role
+  }));
+  res.json({ success: true, data: { users: usersWithoutPassword } });
+};
+
+module.exports = { 
+  register, 
+  login, 
+  logout, 
+  getCurrentUser, 
+  getAllUsers, 
+  users 
 };
