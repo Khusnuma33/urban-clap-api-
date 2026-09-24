@@ -1,77 +1,117 @@
-# 🛍️ Services Marketplace Backend Engine (Urban Clap Variant)
+# Urban Clap Clone API
 
-A production-ready, role-based backend architecture designed to support a high-retention, two-sided gig-economy marketplace (Customers & Service Providers). This infrastructure bridges the gap between deep technical implementation and critical marketplace growth economics.
+A RESTful backend API for a service marketplace platform inspired by Urban Clap / Urban Company.
 
----
+The application allows customers to discover and book home-service providers such as plumbers, electricians, cleaners, AC repair professionals, painters, and carpenters.
 
-## 📑 Core Strategic Context & Product Alignment
-
-Every architectural decision in this codebase was engineered to address specific user behavior patterns, lower transaction friction, and mitigate churn risks typical of localized marketplace platforms.
-
-🔗 **Read the Deep-Dive Strategic Framework:** [When ₹30 Feels Like a Tax: Fixing a Silent Churn Driver in Small-Town Quick Commerce](https://notion.site)
-
-### 🎯 Key Product Strategy Solves:
-* **The Trust & Access Vector:** Designed a strict role-based architecture with modular permission levels to establish platform authority between non-technical service professionals and retail clients.
-* **Churn Mitigation Pipeline:** Implemented secure transactional states to protect the booking-to-review loop, explicitly reducing off-platform transaction leakage (a primary failure metric in localized service marketplaces).
+The backend provides APIs for user authentication, service categories, service providers, bookings, reviews and ratings, notifications, and other marketplace operations.
 
 ---
 
-## 🚀 Key Product Capabilities & Technical Features
+## 📌 Project Overview
 
-* **Two-Sided Identity Layer:** Fully separated customer and vendor profiles allowing context-specific metadata tracking (pricing tiers, service areas, and availability matrixes).
-* **Robust Lifecycle Integrity:** Secured state changes from initial request booking, through active status updates, to post-service user verification loops.
-* **Security & Verification Infrastructure:** End-to-end stateless authorization workflows powered by JWT tokens, ensuring fast mobile API handshakes and secure session states.
+The Urban Clap Clone API is designed as a two-sided service marketplace connecting:
 
----
+- **Customers** who need home services
+- **Service Providers** who offer those services
 
-## 🛠️ Technology Stack & Architecture
+The backend manages user accounts, provider profiles, service availability, bookings, reviews, ratings, and authentication.
 
-* **Runtime & Framework:** Node.js, Express.js (High-concurrency, asynchronous routing engine)
-* **Identity Management:** Stateless JSON Web Tokens (JWT Auth) for cryptographically signed access tokens
-* **Data Layer Integration:** Modular schema validation mapping distinct relations for service matching engines
+The project follows a modular REST API architecture using Node.js and Express.js, with Firebase services used for authentication and data management.
 
 ---
 
-## 🏗️ Technical PM Trade-Off Analysis
+## 🎯 Project Objectives
 
-During development, critical system trade-offs were made to balance engineering performance against market-facing user experiences:
+The main objectives of this project are:
 
-* **Stateless JWT vs. Stateful Sessions:** Chose stateless JWT authentication pipelines to keep API gateway loads minimal for mobile clients in low-connectivity regions (Tier 2/3 markets), prioritizing immediate app responsiveness over server-side instant token revocation control.
-* **Modular Permissioning Architecture:** Implemented role checks directly inside the routing layer rather than burying rules inside data controllers. This design choice shortens future feature iteration cycles for growth squads testing custom multi-tier fee structures or priority service lanes.
-
----
-
-## ⚡ Setup & Local Execution
-
-### Prerequisites
-* Ensure you have **Node.js** (v16.x or higher) and **npm** installed.
-
-### Installation
-1. Clone the repository:
-   ```bash
-   git clone https://github.com
-   cd urban-clap-api
-   ```
-
-2. Install production dependencies:
-   ```bash
-   npm install
-   ```
-
-3. Configure environmental layers (`.env` file initialization):
-   ```env
-   PORT=5000
-   JWT_SECRET=your_secure_cryptographic_key_here
-   ```
-
-4. Launch the local environment:
-   ```bash
-   npm start
-   ```
-   The engine will initialize and start serving endpoint schemas on `http://localhost:5000`.
+- Provide secure user registration and authentication
+- Support Customer and Service Provider roles
+- Manage service categories
+- Allow customers to search and view service providers
+- Manage provider availability
+- Create and manage service bookings
+- Prevent booking conflicts
+- Calculate booking prices based on service duration
+- Allow customers to review completed services
+- Maintain provider ratings
+- Provide notification support for booking status changes
+- Store application data using Firebase services
+- Provide secure and validated REST APIs
 
 ---
 
-## 📈 System Metrics & Evaluation Goals
-* **North Star Objective:** Zero data mismatch during high-frequency matching intervals.
-* **Target Latency Profile:** Sub-200ms verification checks across standard REST endpoints to lower checkout drop-off rates.
+# 🛠️ Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Node.js | Backend runtime |
+| Express.js | REST API framework |
+| Firebase Authentication | User authentication |
+| Firebase Firestore | Database |
+| Firebase Storage | File/document storage |
+| JWT / Firebase ID Tokens | Authentication and authorization |
+| Express Validator | Request validation |
+| Helmet | HTTP security headers |
+| CORS | Cross-origin request handling |
+| Morgan | HTTP request logging |
+| Express Rate Limit | API rate limiting |
+| dotenv | Environment configuration |
+| Nodemon | Development server |
+
+---
+
+# 🏗️ Project Structure
+
+```text
+urban-clap-api/
+│
+├── src/
+│   │
+│   ├── config/
+│   │   └── firebase.js
+│   │
+│   ├── controllers/
+│   │   ├── authController.js
+│   │   ├── bookingController.js
+│   │   ├── categoryController.js
+│   │   ├── providerController.js
+│   │   ├── reviewController.js
+│   │   └── userController.js
+│   │
+│   ├── middlewares/
+│   │   ├── auth.js
+│   │   ├── validation.js
+│   │   └── errorHandler.js
+│   │
+│   ├── models/
+│   │   ├── User.js
+│   │   ├── Booking.js
+│   │   ├── Provider.js
+│   │   └── Review.js
+│   │
+│   ├── routes/
+│   │   ├── authRoutes.js
+│   │   ├── bookingRoutes.js
+│   │   ├── categoryRoutes.js
+│   │   ├── providerRoutes.js
+│   │   ├── reviewRoutes.js
+│   │   └── userRoutes.js
+│   │
+│   ├── services/
+│   │   ├── firebaseService.js
+│   │   └── notificationService.js
+│   │
+│   ├── utils/
+│   │   └── helpers.js
+│   │
+│   └── app.js
+│
+├── server.js
+├── .env
+├── .env.example
+├── .gitignore
+├── package.json
+└── README.md
+
+
